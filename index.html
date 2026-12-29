@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ICT 職業配對獵頭所</title>
+  <style>
+    :root {
+      --office-blue: #0f172a;
+      --office-panel: #1e293b;
+      --desk-wood: #f1f5f9;
+      --paper: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --success: #10b981;
+      --danger: #ef4444;
+      --gold: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    /* 辦公室科技感漸變背景，全屏固定一頁式，免上下滾動 */
+    body {
+      background: radial-gradient(circle at 10% 20%, #1e293b 0%, #0f172a 90%);
+      height: 100vh;
+      max-height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 16px;
+      user-select: none;
+    }
+
+    /* 頂部導航儀表板 */
+    header {
+      width: 100%;
+      max-width: 1280px;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      border-radius: 12px;
+      padding: 0 18px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #f8fafc;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: white;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-nav-home {
+      background: rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-nav-home:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .lives {
+      display: flex;
+      gap: 4px;
+      font-size: 1.15rem;
+    }
+
+    .score-pill {
+      background: #1e3a8a;
+      color: #93c5fd;
+      padding: 3px 12px;
+      border-radius: 20px;
+      border: 1px solid #3b82f6;
+      font-size: 0.88rem;
+    }
+
+    /* 主要視窗容器 */
+    main {
+      width: 100%;
+      max-width: 1280px;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      height: 100%;
+      width: 100%;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       畫面 1: 首頁（左右互調：左為目錄，右為介紹操作）
+       ========================================= */
+    .home-container {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 16px;
+      padding: 4px 0;
+      min-height: 0;
+    }
+
+    .home-left, .home-right {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .home-hero-header {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+    }
+
+    .home-title {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .home-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .feature-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .feature-card-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .feature-card-desc {
+      font-size: 0.88rem;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .home-form-box {
+      background: #eff6ff;
+      border: 2px dashed #93c5fd;
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .form-title {
+      font-weight: 800;
+      color: #1d4ed8;
+      font-size: 1.02rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 14px;
+    }
+
+    .form-group {
+      flex: 1;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      outline: none;
+      background: white;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .home-btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .btn-primary-action {
+      flex: 2;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      border: none;
+      padding: 13px 20px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s;
+    }
+
+    .btn-primary-action:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary-action {
+      flex: 1.2;
+      background: #f1f5f9;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary-action:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .job-preview-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .panel-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .panel-heading {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 2px 0 10px 0;
+    }
+
+    /* 左方 20 職位雙欄目錄 */
+    .mini-job-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .mini-job-chip {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-job-chip span:first-child {
+      font-size: 1.1rem;
+    }
+
+    /* =========================================
+       畫面 2: 遊戲主舞台（文字放大 + 減少留白）
+       ========================================= */
+    .game-stage-container {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    /* 左側候選項面板 */
+    .left-candidate-panel {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      min-height: 0;
+    }
+
+    .panel-header-box {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-header-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-hint {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-hint:hover {
+      background: #fde68a;
+      transform: scale(1.02);
+    }
+
+    .hint-bubble {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      color: #92400e;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .candidate-scroll-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 4px;
+    }
+
+    .role-tile {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #1e293b;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.18s;
+      user-select: none;
+    }
+
+    .role-tile:hover {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      transform: translateX(4px);
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.15);
+    }
+
+    .role-tile:active {
+      cursor: grabbing;
+    }
+
+    .role-tile.selected {
+      background: #2563eb;
+      color: white;
+      border-color: #1d4ed8;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .role-tile.filtered-out {
+      display: none !important;
+    }
+
+    /* 右側公文夾檔案舞台 */
+    .right-doc-panel {
+      background: #f8fafc;
+      border-radius: 18px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
+      border: 2px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .folder-tab-bar {
+      background: #e2e8f0;
+      padding: 8px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .folder-tab-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .doc-paper {
+      background: var(--paper);
+      flex: 1;
+      padding: 22px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    /* 審批蓋印印章 */
+    .stamp {
+      position: absolute;
+      top: 24px;
+      right: 32px;
+      border: 4px dashed;
+      border-radius: 12px;
+      padding: 8px 24px;
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      opacity: 0;
+      transform: scale(2) rotate(-15deg);
+      transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .stamp.approved {
+      color: var(--success);
+      border-color: var(--success);
+      opacity: 1;
+      transform: scale(1) rotate(-12deg);
+      background: rgba(16, 185, 129, 0.1);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+    }
+
+    .stamp.rejected {
+      color: var(--danger);
+      border-color: var(--danger);
+      opacity: 1;
+      transform: scale(1) rotate(8deg);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    /* 卡槽 Slot */
+    .role-target-slot {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      margin-bottom: 14px;
+    }
+
+    .role-target-slot.drag-over {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: scale(1.01);
+    }
+
+    .slot-instruction {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+
+    .slot-placeholder {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #64748b;
+      padding: 6px 18px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    .slot-placeholder.filled {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    /* 規格書網格（文字放大，自適應拉伸消除留白） */
+    .spec-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .spec-box {
+      background: #f8fafc;
+      border-left: 6px solid var(--primary);
+      padding: 16px 22px;
+      border-radius: 0 14px 14px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .spec-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spec-content {
+      font-size: 1.35rem;
+      line-height: 1.7;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .tech-tag {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* =========================================
+       畫面 3: 職位溫習手冊頁面（僅保留上方返回按鈕）
+       ========================================= */
+    .study-container {
+      height: 100%;
+      background: white;
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.3);
+      min-height: 0;
+    }
+
+    .study-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .study-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .study-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .study-role-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 6px;
+    }
+
+    .study-item {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s;
+    }
+
+    .study-item:hover, .study-item.active {
+      background: #2563eb;
+      color: white;
+      border-color: #1d4ed8;
+      transform: translateX(3px);
+    }
+
+    .study-detail-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* =========================================
+       畫面 4: 結算頁面
+       ========================================= */
+    .result-card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.3);
+      margin: auto;
+      max-width: 640px;
+      width: 100%;
+    }
+
+    .rank-badge-lg {
+      font-size: 3.8rem;
+      display: inline-block;
+      animation: bounce 1s infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-8px); }
+    }
+
+    .final-score {
+      font-size: 3.2rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 8px 0;
+    }
+
+    .student-badge-info {
+      display: inline-flex;
+      gap: 12px;
+      background: #f1f5f9;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .stats-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0 24px 0;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .stat-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* 五彩紙屑特效 Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* 提示彈窗 */
+    .encouragement-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 100;
+    }
+
+    .encouragement-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    @media (max-width: 880px) {
+      .game-stage-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: 150px 1fr;
+      }
+      .home-container {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+      .study-body {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 頂部導航欄 -->
+  <header>
+    <div class="brand">
+      <span>🏢 ICT 職業配對獵頭所</span>
+      <span class="brand-badge">高中ICT職場配對</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-nav-home" onclick="goHome()">🏠 返回首頁</button>
+      <div class="status-bar" id="game-status-bar" style="display: none;">
+        <div class="lives" id="lives-display">❤️❤️❤️❤️❤️</div>
+        <div class="score-pill">得分: <span id="score-display">0</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 畫面 1: 首頁（左為 20 大目錄，右為介紹與報到登記） -->
+    <section class="screen active" id="screen-onboarding">
+      <div class="home-container">
+        
+        <!-- 左側：20 大核心 ICT 職位速覽（雙欄緊湊排列） -->
+        <div class="home-left">
+          <div class="job-preview-panel">
+            <span class="panel-tag">TALENT DIRECTORY</span>
+            <div class="panel-heading">📂 20 大核心 ICT 職位速覽</div>
+            <div class="mini-job-list" id="mini-job-list">
+              <!-- 動態載入 20 個職業雙欄標籤 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：科技人才庫介紹與審查員入職登記 -->
+        <div class="home-right">
+          <div class="home-hero-header">
+            <h1 class="home-title">💼 科技人才庫總覽</h1>
+            <p class="home-subtitle">
+              歡迎來到企業獵頭顧問中心！請細閱系統派發的各項招募檔案公文，分析其核心職責、必備技能及工具，精準把合適的 <strong>ICT 從業員職稱</strong> 配對到審批卷宗中。
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-card">
+              <div class="feature-card-title">📌 精準配對機制</div>
+              <div class="feature-card-desc">涵蓋 SDLC、資料庫正規化、網絡協定、雲端架構與網絡安全等考評焦點。</div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-card-title">💡 專家提示功能</div>
+              <div class="feature-card-desc">遇上難題可開啟獵頭提示，即時自動過濾干擾項並獲取崗位專屬線索！</div>
+            </div>
+          </div>
+
+          <!-- 輸入學生入職班別與學號（免填姓名） -->
+          <div class="home-form-box">
+            <div class="form-title">📋 審查員入職報到資料</div>
+            <div class="input-row">
+              <div class="form-group">
+                <label for="input-class">班別 (Class)</label>
+                <input type="text" id="input-class" placeholder="例如: 4A / 5B" maxlength="6">
+              </div>
+              <div class="form-group">
+                <label for="input-classno">學號 (Class No.)</label>
+                <input type="number" id="input-classno" placeholder="例如: 12" min="1" max="50">
+              </div>
+            </div>
+          </div>
+
+          <div class="home-btn-group">
+            <button class="btn-primary-action" onclick="startGame()">🚀 進入獵頭所，開始審閱檔案！</button>
+            <button class="btn-secondary-action" onclick="openStudyScreen()">📖 職位溫習手冊</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 畫面 2: 遊戲主舞台（左側選項、右側公文夾、一頁內免滾動） -->
+    <section class="screen" id="screen-game">
+      <div class="game-stage-container">
+
+        <!-- 左側：所有職業候選池 -->
+        <div class="left-candidate-panel">
+          <div class="panel-header-box">
+            <div class="panel-header-title">
+              <span>🏷️ 候選從業員</span>
+            </div>
+            <button class="btn-hint" id="btn-hint" onclick="useHint()">💡 獵頭提示</button>
+          </div>
+
+          <!-- 提示文字框 -->
+          <div class="hint-bubble" id="hint-bubble">
+            <strong>專有特點提示：</strong><span id="hint-text">加載中...</span>
+          </div>
+
+          <!-- 候選卡片列表 -->
+          <div class="candidate-scroll-list" id="candidate-tiles">
+            <!-- 動態生成選項 -->
+          </div>
+        </div>
+
+        <!-- 右側：工作描述公文夾（放大字號） -->
+        <div class="right-doc-panel" id="folder-box">
+          <div class="folder-tab-bar">
+            <div class="folder-tab-badge">
+              <span>📄 機密招聘卷宗</span>
+              <span style="opacity: 0.4;">|</span>
+              <span id="doc-case-no">CASE #IT-01</span>
+            </div>
+            <div style="font-size: 0.95rem; font-weight: 800; color: #1e40af;" id="doc-dept">
+              審批部門：系統研發部
+            </div>
+          </div>
+
+          <div class="doc-paper">
+            <div class="stamp" id="stamp-mark">HIRED ✓</div>
+
+            <!-- 卡槽 Drop Target -->
+            <div class="role-target-slot" id="target-slot" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" onclick="handleSlotClick()">
+              <div>
+                <div class="slot-instruction">👉 請從左方拖放或點選職業放入此處核准：</div>
+                <div class="slot-placeholder" id="slot-text">[ 點選左側職業名稱 ]</div>
+              </div>
+              <div style="font-size: 2.2rem; color: #94a3b8;">📥</div>
+            </div>
+
+            <!-- 核心職務描述（文字顯著放大，減少留白） -->
+            <div class="spec-grid">
+              <div class="spec-box">
+                <div class="spec-title">📌 核心工作職務 (Key Responsibilities)</div>
+                <div class="spec-content" id="doc-duty">加載中...</div>
+              </div>
+
+              <div class="spec-box" style="border-left-color: #0284c7;">
+                <div class="spec-title">🎓 入職資格與專業特點 (Requirements & Skills)</div>
+                <div class="spec-content" id="doc-req">加載中...</div>
+              </div>
+
+              <div class="spec-box" style="border-left-color: #10b981;">
+                <div class="spec-title">🛠️ 常用專業工具與環境 (Tools & Tech Stack)</div>
+                <div class="tag-cloud" id="doc-tags"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 畫面 3: 職位溫習手冊頁面 -->
+    <section class="screen" id="screen-study">
+      <div class="study-container">
+        <div class="study-header">
+          <div class="study-title">📖 ICT 職業溫習手冊（點擊任一職位了解詳情）</div>
+        </div>
+        <div class="study-body">
+          <div class="study-role-list" id="study-role-list">
+            <!-- 20 個按鈕 -->
+          </div>
+          <div class="study-detail-box" id="study-detail-box">
+            <!-- 詳細內容 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面 4: 結算報告 -->
+    <section class="screen" id="screen-result">
+      <div class="result-card">
+        <div class="rank-badge-lg" id="res-badge">🏆</div>
+        <h2 style="font-size: 1.8rem; font-weight: 800; color: #0f172a;" id="res-title">評級結算中</h2>
+        <div class="student-badge-info" id="res-student-info">4A (12)</div>
+        <div class="final-score" id="res-score">0 分</div>
+        <p style="color: #64748b; font-size: 1.05rem; margin-bottom: 12px;" id="res-feedback">專業測評表現</p>
+
+        <div class="stats-summary">
+          <div class="stat-box">
+            <div class="stat-val" id="stat-correct">0</div>
+            <div class="stat-lbl">成功配對</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-lives">0</div>
+            <div class="stat-lbl">剩餘生命值</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-accuracy">0%</div>
+            <div class="stat-lbl">審批精確度</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: center;">
+          <button class="btn-primary-action" style="flex: none; padding: 12px 30px;" onclick="startGame()">🔄 重新挑戰</button>
+          <button class="btn-secondary-action" style="flex: none; padding: 12px 24px;" onclick="goHome()">🏠 返回首頁</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="encouragement-toast" id="toast">
+    <span>💡</span>
+    <span id="toast-text">配對完全正確！</span>
+  </div>
+
+  <script>
+    /* ========================================================
+       1. 20 道高中 ICT 專業職位資料庫（經 DSE 課綱標準校對修訂）
+       ======================================================== */
+    const QUESTION_BANK = [
+      {
+        id: "SA",
+        title: "系統分析師",
+        english: "System Analyst",
+        dept: "業務與系統架構部",
+        icon: "📋",
+        duty: "深入分析用戶與企業的業務需求，進行可行性、時間與成本效益研究；負責繪製資料流圖 (DFD)、系統架構圖並編寫系統規格說明書。",
+        req: "具備強大邏輯思考與溝通能力，熟悉系統開發生命週期 (SDLC)，充當終端用戶與程式員之間的溝通橋樑。",
+        hint: "關鍵特點在於『SDLC 早期規劃、可行性研究、編寫規格說明書、繪製 DFD』，不直接寫代碼，而是架構系統邏輯！",
+        tags: ["SDLC", "DFD 資料流圖", "系統規格說明書", "可行性研究", "UML"]
+      },
+      {
+        id: "PRG",
+        title: "程式員",
+        english: "Programmer / Developer",
+        dept: "軟件工程研發部",
+        icon: "💻",
+        duty: "根據系統分析師提供的詳細設計規範與邏輯圖，編寫、調試 (Debug) 及維護電腦代碼，落實業務邏輯功能。",
+        req: "精通至少一種高階編程語言（如 Python、Java、C++），熟悉演算法思維、數據結構與代碼調試技巧。",
+        hint: "核心是『將設計規範轉化為具體代碼、編程與 Debug 除錯』！",
+        tags: ["Python", "Java", "演算法", "代碼調試 (Debugging)", "Git"]
+      },
+      {
+        id: "DBA",
+        title: "數據庫管理員",
+        english: "Database Administrator (DBA)",
+        dept: "企業數據資產中心",
+        icon: "🗄️",
+        duty: "規劃、設計及實施數據庫結構；監控數據庫性能，定期進行數據備份 (Backup)、災難復原，確保數據完整性與存取權限。",
+        req: "精通 SQL 查詢語言、實體關係圖 (ERD)、數據正規化 (Normalization) 及關聯式數據庫管理系統 (RDBMS)。",
+        hint: "關鍵字在於『SQL、實體關係圖 (ERD)、數據正規化、備份與災難復原』！",
+        tags: ["SQL 語言", "ERD 實體圖", "RDBMS", "數據正規化", "備份復原"]
+      },
+      {
+        id: "NET",
+        title: "網絡管理員",
+        english: "Network Administrator",
+        dept: "網絡與基礎架構組",
+        icon: "🌐",
+        duty: "規劃、建構與監控組織內各電腦系統之間的網絡通訊；設定路由器、交換機與防火牆，保障網絡頻寬與穩定性。",
+        req: "精通 OSI 模型與 TCP/IP 協定堆疊，熟練配置 IP 地址 (IPv4/IPv6)、子網劃分及無線網絡 (Wi-Fi)。",
+        hint: "其職責是『設定路由器、交換機、子網劃分、監控系統通訊與頻寬』！",
+        tags: ["TCP/IP", "路由器與交換機", "子網劃分", "OSI 模型", "DNS/DHCP"]
+      },
+      {
+        id: "TECH",
+        title: "技術支援員",
+        english: "Technical Support / Helpdesk",
+        dept: "用戶服務支援中心",
+        icon: "🎧",
+        duty: "擔任第一線 Helpdesk 支援窗口，協助終端用戶解決日常使用資訊系統時遇到的軟硬件問題；安裝及維護周邊設備。",
+        req: "耐心親切的客戶服務態度，具備硬件組裝、驅動程式故障排除及基本網絡排錯能力。",
+        hint: "第一線接觸終端用戶，負責『維修電腦、安裝作業系統、解答日常軟硬件使用故障』！",
+        tags: ["桌面支援", "硬件排錯", "終端用戶培訓", "工單系統", "周邊設備"]
+      },
+      {
+        id: "CE",
+        title: "電腦工程師",
+        english: "Computer Engineer",
+        dept: "硬件與微架構實驗室",
+        icon: "⚙️",
+        duty: "設計、建構、測試及整合電腦硬件設備、微處理器晶片與底層驅動，優化軟硬件間的通訊效能。",
+        req: "具備電子電路、邏輯閘門知識、微處理器架構認知，能進行嵌入式系統或物聯網 (IoT) 硬件開發。",
+        hint: "著眼於『微處理器、集成電路、邏輯閘、底層硬件通訊整合』！",
+        tags: ["微處理器", "邏輯電路", "嵌入式系統", "物聯網 (IoT)", "匯流排 (Bus)"]
+      },
+      {
+        id: "SEC",
+        title: "資訊保安分析師",
+        english: "Cybersecurity Analyst",
+        dept: "資訊安全與防禦中心",
+        icon: "🛡️",
+        duty: "監控網絡漏洞與未授權入侵行為；制訂密碼政策與安全防火牆規則，防禦惡意軟件、網絡釣魚與 DDoS 攻擊。",
+        req: "熟悉對稱與非對稱加密技術、數位簽章、防火牆配置及網絡應急安全防護流程。",
+        hint: "專注於『防禦黑客入侵、滲透測試、加密密鑰、數位簽章與安全政策』！",
+        tags: ["RSA 加密", "防火牆", "防毒防駭", "滲透測試", "兩步驟驗證"]
+      },
+      {
+        id: "AI",
+        title: "人工智能工程師",
+        english: "AI / Machine Learning Engineer",
+        dept: "智能算法研究室",
+        icon: "🤖",
+        duty: "收集巨量數據，訓練機器學習 (ML) 與深度學習神經網絡模型；實施自然語言處理 (NLP) 或計算機視覺算法。",
+        req: "精通概率統計、神經網絡架構、特徵提取演算法，擅長使用機器學習框架。",
+        hint: "專長是『訓練神經網絡模型、機器學習演算法、大語言模型與圖像識別』！",
+        tags: ["機器學習", "神經網絡", "大語言模型", "計算機視覺", "Python"]
+      },
+      {
+        id: "DS",
+        title: "數據科學家",
+        english: "Data Scientist",
+        dept: "商業智能與數據洞察處",
+        icon: "📊",
+        duty: "從複雜且龐大的非結構化大數據中發掘潛在趨勢與商業洞察；建立統計預測模型，輔助管理層作出戰略決策。",
+        req: "精通數據挖掘 (Data Mining)、迴歸分析、統計推論及大數據處理技術。",
+        hint: "重點在於『從大數據挖掘隱藏模式、統計迴歸預測模型、商業洞察』！",
+        tags: ["數據挖掘", "統計推論", "迴歸分析", "Big Data", "趨勢預測"]
+      },
+      {
+        id: "UIUX",
+        title: "UI/UX 設計師",
+        english: "UI/UX Designer",
+        dept: "用戶體驗設計中心",
+        icon: "🎨",
+        duty: "研究用戶行為旅程，設計直觀、美觀且符合人體工學的軟件介面；製作線框圖 (Wireframe) 與可互動原型 (Prototype)。",
+        req: "精通色彩學、網格排版系統、視覺無障礙設計 (Accessibility) 與可用性測試。",
+        hint: "專職『繪製線框圖 (Wireframe)、互動原型 (Prototype) 與提升用戶介面體驗』！",
+        tags: ["Figma", "線框圖", "原型製作", "可用性測試", "無障礙設計"]
+      },
+      {
+        id: "WEB",
+        title: "網頁開發員",
+        english: "Web Developer",
+        dept: "網絡應用研發組",
+        icon: "🌐",
+        duty: "利用前端技術建立響應式 (Responsive) 網頁排版，並配合後端 API 實現動態網頁、表單驗證與網絡應用功能。",
+        req: "精通 HTML5 標籤、CSS3 彈性佈局與 JavaScript 互動腳本，理解客戶端與伺服器架構。",
+        hint: "掌握『HTML5、CSS3、JavaScript 構建網頁與響應式排版』！",
+        tags: ["HTML5", "CSS3", "JavaScript", "響應式設計 (RWD)", "RESTful API"]
+      },
+      {
+        id: "CLOUD",
+        title: "雲端架構師",
+        english: "Cloud Architect",
+        dept: "雲端運算與虛擬化部",
+        icon: "☁️",
+        duty: "規劃企業系統遷移至公有雲/私有雲的架構方案；設計高可用性、彈性擴展與容災備援的虛擬伺服器集群。",
+        req: "精通雲端運算服務模型 (IaaS、PaaS、SaaS)、虛擬化技術、容器管理及雲端安全。",
+        hint: "職責是『規劃 IaaS/PaaS/SaaS 雲端遷移架構與虛擬伺服器彈性伸縮』！",
+        tags: ["IaaS/PaaS/SaaS", "AWS / Azure", "容器技術", "虛擬機器", "負載均衡"]
+      },
+      {
+        id: "SYSADMIN",
+        title: "系統管理員",
+        english: "System Administrator",
+        dept: "數據中心運維組",
+        icon: "🖥️",
+        duty: "負責企業伺服器作業系統（如 Linux、Windows Server）的安裝、調優、日誌監控及用戶帳戶權限管理。",
+        req: "熟悉 Linux Shell 腳本、Active Directory 網域控制、伺服器排程作業與負載管理。",
+        hint: "負責『管理企業伺服器 (Linux/Windows Server)、分配帳戶權限與備份排程』！",
+        tags: ["Linux", "Windows Server", "Shell 腳本", "帳戶權限", "日誌分析"]
+      },
+      {
+        id: "PM",
+        title: "IT 項目經理",
+        english: "IT Project Manager",
+        dept: "數碼專案管理部",
+        icon: "📅",
+        duty: "統籌資訊科技專案的範圍、時間表與預算；帶領團隊運用敏捷 (Agile) 或瀑布模型推進，控制項目風險與交付進度。",
+        req: "具備卓越的領導力與風險管理能力，擅長使用甘特圖 (Gantt Chart) 協調跨部門分工。",
+        hint: "職務核心在於『控制項目時間表、甘特圖、預算及跨團隊分工協調』！",
+        tags: ["敏捷開發", "甘特圖", "里程碑管理", "風險矩陣", "跨部門協作"]
+      },
+      {
+        id: "QA",
+        title: "軟件測試工程師",
+        english: "QA / Software Tester",
+        dept: "品質保證部",
+        icon: "🧪",
+        duty: "在系統正式上線前編寫詳細測試案例 (Test Cases)；執行黑盒測試、邊界值測試及壓力測試，揪出程式錯誤 (Bug)。",
+        req: "細緻敏銳的逆向除錯思維，熟悉單元測試、整合測試與用戶驗收測試 (UAT)。",
+        hint: "關鍵職能是『編寫測試案例、執行黑盒/邊界值測試、把關軟件品質與抓 Bug』！",
+        tags: ["UAT 驗收", "黑盒測試", "邊界值分析", "測試案例", "壓力測試"]
+      },
+      {
+        id: "APP",
+        title: "流動應用程式開發員",
+        english: "Mobile App Developer",
+        dept: "流動終端創新部",
+        icon: "📱",
+        duty: "專注於 iOS 與 Android 平板及智能手機 App 的開發，調用鏡頭、GPS 定位、加速感應器等原生流動設備接口。",
+        req: "精通 Swift、Kotlin 或跨平台框架，注重流動設備省電優化與觸控手勢流暢度。",
+        hint: "專職開發『iOS / Android 智能手機應用程式，調用 GPS 與鏡頭硬件』！",
+        tags: ["iOS/Android", "觸控手勢", "GPS 定位", "應用商店發布", "跨平台框架"]
+      },
+      {
+        id: "DEVOPS",
+        title: "DevOps 工程師",
+        english: "DevOps Engineer",
+        dept: "持續整合與部署處",
+        icon: "♾️",
+        duty: "打破開發與營運團隊壁壘；建立自動化持續整合與持續部署 (CI/CD) 流水線，實現軟件一鍵無縫發布與監控。",
+        req: "熟悉自動化部署腳本、Docker 容器技術、代碼版本自動化測試與發布監控。",
+        hint: "關鍵字在於『自動化 CI/CD 流水線、容器部署、縮短開發與營運間隔』！",
+        tags: ["CI/CD", "自動化發布", "Docker", "流水線部署", "代碼監控"]
+      },
+      {
+        id: "GAME",
+        title: "遊戲程式員",
+        english: "Game Developer",
+        dept: "互動娛樂體驗部",
+        icon: "🎮",
+        duty: "利用遊戲引擎編寫物理剛體碰撞計算、玩家操控反饋、非玩家角色 (NPC) 人工智能邏輯及即時畫面渲染計算。",
+        req: "擅長三維向量幾何數學，熟悉 Unity 或 Unreal 引擎與音效動畫即時同步整合。",
+        hint: "核心職務是『編寫遊戲引擎物理碰撞、3D 渲染與 NPC 行為邏輯』！",
+        tags: ["物理碰撞", "遊戲引擎", "3D 渲染", "NPC 邏輯", "幀率優化"]
+      },
+      {
+        id: "AUDIT",
+        title: "資訊科技審計員",
+        english: "IT Auditor",
+        dept: "合規與風險控制處",
+        icon: "📑",
+        duty: "獨立評估企業資訊系統是否遵守相關法規（如個人資料私隱條例、知識產權條例）；審查存取權限控管與災備有效性。",
+        req: "熟悉香港個人資料（私隱）條例、版權法、資訊倫理法規及內部管控稽核規章。",
+        hint: "職責是『獨立審查系統是否合規、評估個人資料私隱保障與內部舞弊風險』！",
+        tags: ["私隱條例", "知識產權", "合規性審查", "存取授權稽核", "資訊倫理"]
+      },
+      {
+        id: "BI",
+        title: "商業智能分析員",
+        english: "BI Analyst",
+        dept: "營運策略支援組",
+        icon: "📈",
+        duty: "整合來自各業務數據庫的資料，執行 ETL 萃取與轉換至數據倉庫 (Data Warehouse)；提煉 KPI 產出自動化商業圖表。",
+        req: "具備商業經營思維，精通 ETL 流程、數據倉庫架構及多維度報表建立工具。",
+        hint: "專門負責『ETL 數據清洗、數據倉庫建立與製作 KPI 商業儀表板』！",
+        tags: ["ETL 流程", "數據倉庫", "KPI 儀表板", "商業報表", "PowerBI"]
+      }
+    ];
+
+    const PRAISES = [
+      "精準眼光！你天生就是頂尖獵頭顧問！",
+      "完全正確！對 ICT 職能分工掌握得極其透徹！",
+      "太棒了！這份職位已成功審批入職！",
+      "專業的分析！DSE ICT 職業題難不倒你！",
+      "火眼金睛！職能與要求配對得天衣無縫！"
+    ];
+
+    const RANKS = [
+      { minScore: 180, title: "🏆 傳奇首席人才官 (Chief Talent Officer)", badge: "👑", desc: "你對資訊科技界的各個崗位了如指掌，具備跨國科技集團頂級 HR 的洞察力！" },
+      { minScore: 140, title: "🥇 資深科技招聘顧問 (Senior Tech Recruiter)", badge: "🌟", desc: "表現優異！能精準區分各類工程師與分析師的職能邊界，是專業的團隊組建者！" },
+      { minScore: 100, title: "🥈 認證 ICT 獵頭專員 (Certified IT Specialist)", badge: "💼", desc: "熟練掌握絕大部分常見 ICT 職位，繼續加油便能登上頂峰！" },
+      { minScore: 60, title: "🥉 實習求職審核員 (Junior Recruiter)", badge: "🌱", desc: "已具備基本 ICT 職業常識，多加溫習各職位的核心關鍵工具即可提升！" },
+      { minScore: 0, title: "📚 見習學員 (IT Trainee)", badge: "📖", desc: "萬事起頭難！建議打開『職位溫習手冊』重新梳理職責後再來挑戰！" }
+    ];
+
+    /* ========================================================
+       2. Web Audio API 音效引擎 (無須外部音頻資源)
+       ======================================================== */
+    class SoundEngine {
+      constructor() { this.ctx = null; }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+      }
+      playCorrect() {
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(523.25, now); // C5
+        osc1.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
+
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(659.25, now + 0.1);
+        osc2.frequency.exponentialRampToValueAtTime(1046.50, now + 0.25); // C6
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now + 0.1);
+        osc1.stop(now + 0.12);
+        osc2.stop(now + 0.4);
+      }
+      playWrong() {
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(120, now + 0.25);
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+      playStamp() {
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "square";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.08);
+
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* ========================================================
+       3. 炫酷彩帶粒子特效 (Confetti Effect)
+       ======================================================== */
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let confettiParticles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function fireConfetti() {
+      const colors = ["#2563eb", "#38bdf8", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"];
+      confettiParticles = [];
+      for (let i = 0; i < 70; i++) {
+        confettiParticles.push({
+          x: canvas.width / 2 + (Math.random() * 200 - 100),
+          y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 16,
+          vy: Math.random() * -12 - 4,
+          size: Math.random() * 10 + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          life: 1
+        });
+      }
+      animateConfetti();
+    }
+
+    let confettiAnimId = null;
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.45;
+        p.rot += p.rotSpeed;
+        p.life -= 0.015;
+
+        if (p.life > 0 && p.y < canvas.height) {
+          alive = true;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        }
+      });
+
+      if (alive) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        cancelAnimationFrame(confettiAnimId);
+      }
+    }
+
+    /* ========================================================
+       4. 遊戲核心狀態與邏輯
+       ======================================================== */
+    let studentClass = "";
+    let studentClassNo = "";
+    let gameState = {
+      pool: [],
+      currentIndex: 0,
+      currentQuestion: null,
+      lives: 5,
+      score: 0,
+      correctCount: 0,
+      totalAttempts: 0,
+      selectedTileId: null,
+      hintUsedForCurrent: false
+    };
+
+    function shuffleArray(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    // 初始化首頁雙欄職業清單預覽（緊湊防遮擋）
+    function initHomePreview() {
+      const container = document.getElementById("mini-job-list");
+      container.innerHTML = "";
+      QUESTION_BANK.forEach(q => {
+        const div = document.createElement("div");
+        div.className = "mini-job-chip";
+        div.innerHTML = `<span>${q.icon}</span> <span>${q.title}</span>`;
+        container.appendChild(div);
+      });
+    }
+
+    function startGame() {
+      const c = document.getElementById("input-class").value.trim();
+      const no = document.getElementById("input-classno").value.trim();
+
+      if (!c || !no) {
+        alert("請先輸入學生班別及學號，以便紀錄審批成果！");
+        return;
+      }
+
+      sound.init();
+      studentClass = c;
+      studentClassNo = no;
+
+      gameState.pool = shuffleArray(QUESTION_BANK);
+      gameState.currentIndex = 0;
+      gameState.lives = 5;
+      gameState.score = 0;
+      gameState.correctCount = 0;
+      gameState.totalAttempts = 0;
+
+      updateStatusBar();
+      document.getElementById("game-status-bar").style.display = "flex";
+
+      switchScreen("screen-game");
+      loadQuestion();
+    }
+
+    function goHome() {
+      switchScreen("screen-onboarding");
+      document.getElementById("game-status-bar").style.display = "none";
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+    }
+
+    function updateStatusBar() {
+      const hearts = "❤️".repeat(Math.max(0, gameState.lives)) + "🖤".repeat(Math.max(0, 5 - gameState.lives));
+      document.getElementById("lives-display").textContent = hearts;
+      document.getElementById("score-display").textContent = gameState.score;
+    }
+
+    /* 載入當前題目 */
+    function loadQuestion() {
+      if (gameState.currentIndex >= gameState.pool.length || gameState.lives <= 0) {
+        endGame();
+        return;
+      }
+
+      gameState.currentQuestion = gameState.pool[gameState.currentIndex];
+      gameState.selectedTileId = null;
+      gameState.hintUsedForCurrent = false;
+
+      // 隱藏提示氣泡
+      const hintBubble = document.getElementById("hint-bubble");
+      hintBubble.style.display = "none";
+      document.getElementById("btn-hint").style.opacity = "1";
+
+      // 重置印章與卡槽
+      const stamp = document.getElementById("stamp-mark");
+      stamp.className = "stamp";
+      stamp.style.opacity = "0";
+
+      const slotText = document.getElementById("slot-text");
+      slotText.textContent = "[ 點選左側職業名稱 ]";
+      slotText.className = "slot-placeholder";
+
+      // 填入檔案卷宗資訊
+      document.getElementById("doc-case-no").textContent = `CASE #IT-${String(gameState.currentIndex + 1).padStart(2, '0')}`;
+      document.getElementById("doc-dept").textContent = `審批部門：${gameState.currentQuestion.dept}`;
+      document.getElementById("doc-duty").textContent = gameState.currentQuestion.duty;
+      document.getElementById("doc-req").textContent = gameState.currentQuestion.req;
+
+      // 標籤雲
+      const tagsContainer = document.getElementById("doc-tags");
+      tagsContainer.innerHTML = "";
+      gameState.currentQuestion.tags.forEach(tag => {
+        const span = document.createElement("span");
+        span.className = "tech-tag";
+        span.textContent = `# ${tag}`;
+        tagsContainer.appendChild(span);
+      });
+
+      // 渲染左側全部 20 個選項
+      renderCandidateTiles();
+    }
+
+    function renderCandidateTiles() {
+      const container = document.getElementById("candidate-tiles");
+      container.innerHTML = "";
+
+      // 每次將 20 個題目亂序排列供選擇
+      const candidates = shuffleArray(QUESTION_BANK);
+
+      candidates.forEach(opt => {
+        const tile = document.createElement("div");
+        tile.className = "role-tile";
+        tile.draggable = true;
+        tile.dataset.roleId = opt.id;
+        tile.dataset.roleTitle = opt.title;
+        tile.innerHTML = `<span>${opt.icon}</span> <span>${opt.title}</span>`;
+
+        // 拖曳處理
+        tile.addEventListener("dragstart", (e) => {
+          e.dataTransfer.setData("text/plain", opt.id);
+          e.dataTransfer.setData("title", opt.title);
+          tile.style.opacity = "0.4";
+        });
+
+        tile.addEventListener("dragend", () => {
+          tile.style.opacity = "1";
+        });
+
+        // 點選支援（點擊直接配對，友善 iPad 及手機設備）
+        tile.addEventListener("click", () => {
+          document.querySelectorAll(".role-tile").forEach(t => t.classList.remove("selected"));
+          tile.classList.add("selected");
+          gameState.selectedTileId = opt.id;
+          gameState.selectedTileTitle = opt.title;
+
+          // 直接觸發判定
+          submitAnswer(opt.id, opt.title);
+        });
+
+        container.appendChild(tile);
+      });
+    }
+
+    /* 提示功能：顯示專有特點，並刪去干擾項，保留 4 個給學生猜 */
+    function useHint() {
+      if (gameState.hintUsedForCurrent) return;
+      gameState.hintUsedForCurrent = true;
+
+      // 1. 顯示特點提示文字
+      const hintBubble = document.getElementById("hint-bubble");
+      document.getElementById("hint-text").textContent = gameState.currentQuestion.hint;
+      hintBubble.style.display = "block";
+      document.getElementById("btn-hint").style.opacity = "0.5";
+
+      // 2. 篩選：保留正確答案 + 隨機挑選 3 個錯誤答案，其餘隱藏
+      const correctId = gameState.currentQuestion.id;
+      const allTiles = Array.from(document.querySelectorAll(".role-tile"));
+
+      const wrongTiles = allTiles.filter(t => t.dataset.roleId !== correctId);
+      const shuffledWrong = shuffleArray(wrongTiles);
+      const keepWrongTiles = shuffledWrong.slice(0, 3);
+
+      allTiles.forEach(tile => {
+        if (tile.dataset.roleId === correctId || keepWrongTiles.includes(tile)) {
+          tile.classList.remove("filtered-out");
+        } else {
+          tile.classList.add("filtered-out");
+        }
+      });
+
+      showToast("💡 提示已生效：已為你過濾大部分干擾選項！");
+    }
+
+    /* 拖曳支援 */
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById("target-slot").classList.add("drag-over");
+    }
+
+    function handleDragLeave(e) {
+      document.getElementById("target-slot").classList.remove("drag-over");
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById("target-slot").classList.remove("drag-over");
+      const roleId = e.dataTransfer.getData("text/plain");
+      const roleTitle = e.dataTransfer.getData("title");
+      if (roleId) {
+        submitAnswer(roleId, roleTitle);
+      }
+    }
+
+    function handleSlotClick() {
+      if (gameState.selectedTileId) {
+        submitAnswer(gameState.selectedTileId, gameState.selectedTileTitle);
+      }
+    }
+
+    /* 比對答案與特效觸發 */
+    function submitAnswer(chosenId, chosenTitle) {
+      gameState.totalAttempts++;
+      const slotText = document.getElementById("slot-text");
+      const stamp = document.getElementById("stamp-mark");
+      const folderBox = document.getElementById("folder-box");
+
+      slotText.textContent = chosenTitle;
+      slotText.classList.add("filled");
+
+      if (chosenId === gameState.currentQuestion.id) {
+        // 答對：觸發蓋印 + 五彩紙屑粒子煙花 + 音效
+        sound.playStamp();
+        setTimeout(() => sound.playCorrect(), 80);
+        fireConfetti();
+
+        stamp.textContent = "HIRED 聘用 ✓";
+        stamp.className = "stamp approved";
+
+        gameState.score += 10;
+        gameState.correctCount++;
+        updateStatusBar();
+
+        showToast(PRAISES[Math.floor(Math.random() * PRAISES.length)]);
+
+        setTimeout(() => {
+          gameState.currentIndex++;
+          loadQuestion();
+        }, 1300);
+
+      } else {
+        // 答錯：扣生命 + 震動 + 駁回印章 + 允許重答
+        sound.playStamp();
+        setTimeout(() => sound.playWrong(), 80);
+
+        stamp.textContent = "MISMATCH 駁回 ✗";
+        stamp.className = "stamp rejected";
+
+        folderBox.classList.add("shake");
+        setTimeout(() => folderBox.classList.remove("shake"), 400);
+
+        gameState.lives--;
+        updateStatusBar();
+
+        showToast(`職責不匹配！請細心核對要求！（剩餘生命: ${gameState.lives}）`);
+
+        if (gameState.lives <= 0) {
+          setTimeout(() => endGame(), 1000);
+        } else {
+          setTimeout(() => {
+            stamp.className = "stamp";
+            slotText.textContent = "[ 請重新選擇正確職位 ]";
+            slotText.classList.remove("filled");
+          }, 850);
+        }
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    /* 結算畫面 */
+    function endGame() {
+      switchScreen("screen-result");
+      document.getElementById("game-status-bar").style.display = "none";
+
+      const finalScore = gameState.score;
+      const acc = gameState.totalAttempts > 0 
+        ? Math.round((gameState.correctCount / gameState.totalAttempts) * 100) 
+        : 0;
+
+      const matchedRank = RANKS.find(r => finalScore >= r.minScore) || RANKS[RANKS.length - 1];
+
+      document.getElementById("res-badge").textContent = matchedRank.badge;
+      document.getElementById("res-title").textContent = matchedRank.title;
+      document.getElementById("res-student-info").textContent = `審批員：${studentClass} 班 (${studentClassNo} 號)`;
+      document.getElementById("res-score").textContent = `${finalScore} 分`;
+      document.getElementById("res-feedback").textContent = matchedRank.desc;
+
+      document.getElementById("stat-correct").textContent = `${gameState.correctCount} 題`;
+      document.getElementById("stat-lives").textContent = `${Math.max(0, gameState.lives)} / 5`;
+      document.getElementById("stat-accuracy").textContent = `${acc}%`;
+    }
+
+    /* ========================================================
+       5. 職位溫習手冊邏輯
+       ======================================================== */
+    function openStudyScreen() {
+      switchScreen("screen-study");
+      renderStudyList();
+      showStudyDetail(QUESTION_BANK[0]);
+    }
+
+    function renderStudyList() {
+      const list = document.getElementById("study-role-list");
+      list.innerHTML = "";
+      QUESTION_BANK.forEach((q, idx) => {
+        const item = document.createElement("div");
+        item.className = `study-item ${idx === 0 ? 'active' : ''}`;
+        item.innerHTML = `<span>${q.icon}</span> <span>${q.title}</span>`;
+        item.onclick = () => {
+          document.querySelectorAll(".study-item").forEach(el => el.classList.remove("active"));
+          item.classList.add("active");
+          showStudyDetail(q);
+        };
+        list.appendChild(item);
+      });
+    }
+
+    function showStudyDetail(q) {
+      const box = document.getElementById("study-detail-box");
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #cbd5e1; padding-bottom:12px;">
+          <div>
+            <h2 style="font-size:1.6rem; font-weight:800; color:#1e3a8a;">${q.icon} ${q.title} (${q.english})</h2>
+            <div style="color:#64748b; font-weight:700; font-size:0.95rem; margin-top:4px;">🏢 隸屬部門：${q.dept}</div>
+          </div>
+        </div>
+        <div style="background:white; padding:16px; border-radius:12px; border-left:4px solid #2563eb;">
+          <div style="font-weight:800; color:#1e3a8a; margin-bottom:6px;">📌 核心工作職責 (Key Responsibilities)</div>
+          <div style="font-size:1.05rem; line-height:1.6; color:#334155;">${q.duty}</div>
+        </div>
+        <div style="background:white; padding:16px; border-radius:12px; border-left:4px solid #0284c7;">
+          <div style="font-weight:800; color:#0284c7; margin-bottom:6px;">🎓 入職要求與專有特點 (Skills & Features)</div>
+          <div style="font-size:1.05rem; line-height:1.6; color:#334155;">${q.req}</div>
+          <div style="margin-top:8px; font-weight:800; color:#b45309; font-size:0.95rem;">💡 辨識要訣：${q.hint}</div>
+        </div>
+        <div style="background:white; padding:16px; border-radius:12px; border-left:4px solid #10b981;">
+          <div style="font-weight:800; color:#10b981; margin-bottom:8px;">🛠️ 必備技能標籤與工具庫 (Tech Stack)</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            ${q.tags.map(t => `<span style="background:#e2e8f0; padding:4px 10px; border-radius:6px; font-size:0.85rem; font-weight:700;"># ${t}</span>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // 啟動首頁預覽清單
+    initHomePreview();
+  </script>
+</body>
+</html>
